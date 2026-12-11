@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Le Veilleur</string>
+
+    <string name="channel_service">Settings server</string>
+    <string name="notif_text">Web settings: %1$s</string>
+    <string name="password_required">Password required</string>
+
+    <string name="alarm_test">Alarm test</string>
+    <string name="alarm_snooze_label">Snooze</string>
+    <string name="alarm_default">Alarm</string>
+    <string name="btn_snooze">Snooze  %1$d min</string>
+    <string name="btn_stop">Stop</string>
+
+    <string name="overlay_alarms">⏰  Alarms</string>
+    <string name="overlay_settings">⚙  Settings</string>
+    <string name="overlay_web">Web settings: %1$s\n%2$s</string>
+    <string name="overlay_update">⬆ Version %1$s available — open Settings to update</string>
+    <string name="ha_not_configured">Home Assistant is not configured.\nOpen the settings to add its address and token.</string>
+    <string name="no_buttons">No buttons configured.\nAdd up to 4 lights or switches in the settings.</string>
+
+    <string name="state_on">on</string>
+    <string name="state_off">off</string>
+    <string name="state_open">open</string>
+    <string name="state_closed">closed</string>
+    <string name="state_locked">locked</string>
+    <string name="state_unlocked">unlocked</string>
+    <string name="state_unavailable">unavailable</string>
+
+    <string name="err_not_configured">Home Assistant is not configured</string>
+    <string name="err_bad_url">Invalid address: %1$s</string>
+    <string name="err_401">Token rejected (401)</string>
+    <string name="err_404">Not found (404): %1$s</string>
+    <string name="err_http">HTTP error %1$d</string>
+    <string name="err_unknown_host">Unknown host: %1$s</string>
+    <string name="err_timeout">Timed out</string>
+    <string name="err_connect">Cannot connect</string>
+    <string name="err_network">Network error</string>
+    <string name="err_registry">Entity registry unreadable</string>
+    <string name="ha_connected">Connected to %1$s (version %2$s)</string>
+
+    <string name="upd_no_release">No published version found</string>
+    <string name="upd_no_apk">This version has no APK file</string>
+    <string name="upd_download_failed">Download failed: %1$s</string>
+    <string name="upd_bad_apk">The downloaded file is not a valid update</string>
+    <string name="upd_permission">Allow “Install unknown apps” for Le Veilleur on the device, then try again.</string>
+    <string name="upd_failed">Installation failed: %1$s</string>
+</resources>

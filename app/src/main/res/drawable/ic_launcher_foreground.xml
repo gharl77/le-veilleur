@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le Veilleur : hibou dont les yeux sont deux cadrans d'horloge -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Aigrettes -->
+    <path android:strokeColor="#FF4DD0C4" android:strokeWidth="3.2"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M32,44 L36,33 L44,41 M76,44 L72,33 L64,41" />
+    <!-- Yeux-cadrans -->
+    <path android:strokeColor="#FF4DD0C4" android:strokeWidth="3.2"
+        android:pathData="M54,54 A12.5,12.5 0 1,1 29,54 A12.5,12.5 0 1,1 54,54 Z" />
+    <path android:strokeColor="#FF4DD0C4" android:strokeWidth="3.2"
+        android:pathData="M79,54 A12.5,12.5 0 1,1 54,54 A12.5,12.5 0 1,1 79,54 Z" />
+    <!-- Aiguilles -->
+    <path android:strokeColor="#FFE8FFFB" android:strokeWidth="2.6" android:strokeLineCap="round"
+        android:pathData="M41.5,54 L41.5,46 M41.5,54 L47,57 M66.5,54 L61,48.5 M66.5,54 L72,48.5" />
+    <!-- Bec -->
+    <path android:fillColor="#FFFFB300" android:pathData="M50,67 L58,67 L54,74 Z" />
+</vector>

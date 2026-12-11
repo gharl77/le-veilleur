@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Le Veilleur</string>
+
+    <string name="channel_service">Serveur de réglages</string>
+    <string name="notif_text">Réglages web : %1$s</string>
+    <string name="password_required">Mot de passe requis</string>
+
+    <string name="alarm_test">Test de l\'alarme</string>
+    <string name="alarm_snooze_label">Rappel</string>
+    <string name="alarm_default">Alarme</string>
+    <string name="btn_snooze">Rappel  %1$d min</string>
+    <string name="btn_stop">Arrêter</string>
+
+    <string name="overlay_alarms">⏰  Alarmes</string>
+    <string name="overlay_settings">⚙  Réglages</string>
+    <string name="overlay_web">Réglages web : %1$s\n%2$s</string>
+    <string name="overlay_update">⬆ Version %1$s disponible — ouvrez les Réglages pour mettre à jour</string>
+    <string name="ha_not_configured">Home Assistant n\'est pas configuré.\nOuvrez les réglages pour ajouter l\'adresse et le jeton.</string>
+    <string name="no_buttons">Aucun bouton configuré.\nAjoutez jusqu\'à 4 lumières ou interrupteurs dans les réglages.</string>
+
+    <string name="state_on">allumé</string>
+    <string name="state_off">éteint</string>
+    <string name="state_open">ouvert</string>
+    <string name="state_closed">fermé</string>
+    <string name="state_locked">verrouillé</string>
+    <string name="state_unlocked">déverrouillé</string>
+    <string name="state_unavailable">indisponible</string>
+
+    <string name="err_not_configured">Home Assistant n\'est pas configuré</string>
+    <string name="err_bad_url">Adresse invalide : %1$s</string>
+    <string name="err_401">Jeton refusé (401)</string>
+    <string name="err_404">Introuvable (404) : %1$s</string>
+    <string name="err_http">Erreur HTTP %1$d</string>
+    <string name="err_unknown_host">Hôte inconnu : %1$s</string>
+    <string name="err_timeout">Délai dépassé</string>
+    <string name="err_connect">Connexion impossible</string>
+    <string name="err_network">Erreur réseau</string>
+    <string name="err_registry">Registre des entités illisible</string>
+    <string name="ha_connected">Connecté à %1$s (version %2$s)</string>
+
+    <string name="upd_no_release">Aucune version publiée trouvée</string>
+    <string name="upd_no_apk">Cette version ne contient pas de fichier APK</string>
+    <string name="upd_download_failed">Échec du téléchargement : %1$s</string>
+    <string name="upd_bad_apk">Le fichier téléchargé n\'est pas une mise à jour valide</string>
+    <string name="upd_permission">Autorisez « Installer des applis inconnues » pour Le Veilleur sur l\'appareil, puis réessayez.</string>
+    <string name="upd_failed">Échec de l\'installation : %1$s</string>
+</resources>

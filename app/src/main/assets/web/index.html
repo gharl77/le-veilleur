@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Veilleur</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%230B1E1E'/%3E%3Cg fill='none' stroke='%234DD0C4' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M32 44 36 33 44 41M76 44 72 33 64 41'/%3E%3Ccircle cx='41.5' cy='54' r='12.5'/%3E%3Ccircle cx='66.5' cy='54' r='12.5'/%3E%3C/g%3E%3Cpath d='M50 67h8l-4 7z' fill='%23FFB300'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #101418; --card: #1a2027; --line: #2a323c; --text: #e8edf2; --muted: #8a96a3;
+    --accent: #4dd0c4; --warn: #ffb74d; --bad: #ef5350; --good: #66bb6a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
+           display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+  header h1 { font-size: 19px; margin: 0; flex: 1; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  header h1 svg { width: 30px; height: 30px; }
+  header nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  header nav a { color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: 14px; }
+  header nav a:hover { background: var(--card); color: var(--text); }
+  main { max-width: 860px; margin: 0 auto; padding: 16px 16px 110px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px;
+            scroll-margin-top: 70px; }
+  h2 { margin: 0 0 12px; font-size: 18px; }
+  h3 { margin: 18px 0 8px; font-size: 15px; color: var(--muted); font-weight: 600; }
+  label.field { display: block; margin: 10px 0; }
+  label.field > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  input[type=text], input[type=url], input[type=password], input[type=number], input[type=time], select {
+    width: 100%; background: #0d1115; color: var(--text); border: 1px solid var(--line); border-radius: 9px;
+    padding: 10px 11px; font-size: 16px; }
+  input:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  .row > * { flex: 1 1 160px; }
+  button { background: #2a323c; color: var(--text); border: 0; border-radius: 9px; padding: 10px 14px; font-size: 15px; cursor: pointer; }
+  button:hover { filter: brightness(1.15); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); color: #062420; font-weight: 600; }
+  button.danger { background: transparent; color: var(--bad); padding: 8px 10px; }
+  .styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .style { border: 2px solid var(--line); border-radius: 12px; padding: 10px; cursor: pointer; text-align: center; background: #0d1115; }
+  .style.sel { border-color: var(--accent); }
+  .style .pv { height: 54px; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .style .nm { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sw { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; }
+  .sw.sel { outline: 3px solid var(--accent); outline-offset: 2px; }
+  input[type=color] { width: 44px; height: 36px; border: 0; background: none; padding: 0; }
+  input[type=range] { accent-color: var(--accent); }
+  .toggle { display: flex; align-items: center; gap: 10px; margin: 8px 0; cursor: pointer; user-select: none; }
+  .toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .alarm { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 10px 0; background: #0d1115; }
+  .alarm.off { opacity: .55; }
+  .alarm .top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .alarm .top input[type=time] { width: 130px; font-size: 22px; padding: 6px 8px; }
+  .alarm .top input[type=text] { flex: 1 1 140px; width: auto; }
+  .days { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .day { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); display: flex; align-items: center;
+         justify-content: center; cursor: pointer; font-size: 14px; color: var(--muted); user-select: none; }
+  .day.on { background: var(--accent); color: #062420; border-color: var(--accent); font-weight: 600; }
+  .hint { font-size: 13px; color: var(--muted); }
+  .status { font-size: 14px; margin-top: 8px; min-height: 1.2em; }
+  .status.ok { color: var(--good); } .status.err { color: var(--bad); } .status.warn { color: var(--warn); }
+  .btnslot { display: grid; grid-template-columns: 2fr 1.3fr 90px; gap: 8px; margin: 8px 0; align-items: center; }
+  .btnslot .n { font-size: 13px; color: var(--muted); grid-column: 1 / -1; margin-top: 6px; }
+  .picker { position: relative; }
+  .picker input { padding-right: 38px; }
+  .picker .clr { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: none; color: var(--muted);
+                 font-size: 22px; padding: 2px 8px; line-height: 1; }
+  .picker .results { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; max-height: 280px;
+                     overflow-y: auto; background: #0d1115; border: 1px solid var(--line); border-radius: 10px;
+                     box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .picker .item { padding: 9px 12px; cursor: pointer; border-bottom: 1px solid #1c232b; }
+  .picker .item:hover, .picker .item.hl { background: #1f2933; }
+  .picker .item.cur b { color: var(--accent); }
+  .picker .item b { display: block; font-weight: 500; }
+  .picker .item span { font-size: 12px; color: var(--muted); }
+  .picker .empty { padding: 10px 12px; color: var(--muted); font-size: 14px; }
+  .ver { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin-bottom: 10px; }
+  .ver dt { color: var(--muted); font-size: 14px; } .ver dd { margin: 0; font-weight: 600; }
+  .bar { height: 8px; background: #0d1115; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; margin-top: 10px; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  .notes { white-space: pre-wrap; font-size: 14px; background: #0d1115; border: 1px solid var(--line); border-radius: 9px;
+           padding: 10px 12px; margin-top: 10px; max-height: 200px; overflow-y: auto; }
+  a { color: var(--accent); }
+  footer { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(16,20,24,.96); border-top: 1px solid var(--line);
+           padding: 10px 16px; display: flex; gap: 10px; align-items: center; justify-content: flex-end; }
+  footer .msg { flex: 1; font-size: 14px; color: var(--muted); }
+  @media (max-width: 560px) { .btnslot { grid-template-columns: 1fr 1fr; } header nav { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="24" fill="#0B1E1E"/><g fill="none" stroke="#4DD0C4" stroke-width="4" stroke-linecap="round"><path d="M32 44 36 33 44 41M76 44 72 33 64 41"/><circle cx="41.5" cy="54" r="12.5"/><circle cx="66.5" cy="54" r="12.5"/></g><g stroke="#E8FFFB" stroke-width="3" stroke-linecap="round"><path d="M41.5 54v-8M41.5 54l5.5 3M66.5 54l-5.5-5.5M66.5 54l5.5-5.5"/></g><path d="M50 67h8l-4 7z" fill="#FFB300"/></svg>Le Veilleur</h1>
+  <nav>
+    <a href="#display" data-i18n="nav_display"></a><a href="#alarms" data-i18n="nav_alarms"></a><a href="#ha">Home Assistant</a><a href="#device" data-i18n="nav_device"></a><a href="#updates" data-i18n="nav_updates"></a>
+  </nav>
+  <button id="closeBtn" style="display:none" data-i18n="close"></button>
+</header>
+
+<main>
+  <section id="display">
+    <h2 data-i18n="display_title"></h2>
+    <div class="styles" id="styles"></div>
+    <h3 data-i18n="color"></h3>
+    <div class="swatches" id="swatches"></div>
+    <h3 data-i18n="options"></h3>
+    <label class="toggle"><input type="checkbox" id="use24h"> <span data-i18n="opt_24h"></span></label>
+    <label class="toggle"><input type="checkbox" id="showSeconds"> <span data-i18n="opt_seconds"></span></label>
+    <label class="toggle"><input type="checkbox" id="showDate"> <span data-i18n="opt_date"></span></label>
+    <h3 data-i18n="brightness_title"></h3>
+    <label class="field"><span><span data-i18n="brightness"></span> <b id="brVal"></b> %</span><input type="range" id="brightness" min="1" max="100" style="width:100%"></label>
+    <label class="toggle"><input type="checkbox" id="nightEnabled"> <span data-i18n="night_mode"></span></label>
+    <div class="row" id="nightRow">
+      <label class="field"><span data-i18n="night_start"></span><input type="time" id="nightStart"></label>
+      <label class="field"><span data-i18n="night_end"></span><input type="time" id="nightEnd"></label>
+      <label class="field" style="flex-basis:240px"><span><span data-i18n="night_brightness"></span> <b id="nbrVal"></b> %</span><input type="range" id="nightBrightness" min="1" max="100" style="width:100%"></label>
+    </div>
+    <p class="hint" data-i18n="brightness_hint"></p>
+  </section>
+
+  <section id="alarms">
+    <h2 data-i18n="alarms_title"></h2>
+    <div class="hint" id="nextAlarm"></div>
+    <div id="alarmList"></div>
+    <button id="addAlarm" data-i18n="add_alarm"></button>
+    <h3 data-i18n="ringing"></h3>
+    <div class="row">
+      <label class="field"><span><span data-i18n="volume"></span> <b id="volVal"></b> %</span><input type="range" id="alarmVolume" min="5" max="100" step="5" style="width:100%"></label>
+      <label class="field"><span data-i18n="snooze_min"></span><input type="number" id="snoozeMinutes" min="1" max="60"></label>
+      <label class="field"><span data-i18n="autostop_min"></span><input type="number" id="alarmMaxMinutes" min="1" max="60"></label>
+    </div>
+    <button id="testAlarm" data-i18n="test_alarm"></button>
+  </section>
+
+  <section id="ha">
+    <h2>Home Assistant</h2>
+    <label class="field"><span data-i18n="ha_url"></span>
+      <input type="url" id="haUrl" placeholder="http://192.168.1.10:8123" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label class="field"><span data-i18n="ha_token"></span>
+      <input type="password" id="haToken" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+    <div class="row" style="align-items:center">
+      <button id="testHa" data-i18n="test_connection"></button>
+      <button id="clearToken" class="danger" style="flex:0 0 auto" data-i18n="clear_token"></button>
+    </div>
+    <div class="status" id="haStatus"></div>
+
+    <h3 data-i18n="climate_title"></h3>
+    <div class="row">
+      <label class="field"><span data-i18n="temp_sensor"></span><span id="tempWrap"></span></label>
+      <label class="field"><span data-i18n="hum_sensor"></span><span id="humWrap"></span></label>
+    </div>
+
+    <h3 data-i18n="buttons_title"></h3>
+    <p class="hint" id="btnHint"></p>
+    <div id="btnSlots"></div>
+    <label class="field" style="max-width:260px"><span data-i18n="overlay_timeout"></span>
+      <input type="number" id="overlayTimeout" min="3" max="120"></label>
+  </section>
+
+  <section id="device">
+    <h2 data-i18n="device_title"></h2>
+    <label class="field" style="max-width:320px"><span data-i18n="language"></span>
+      <select id="language">
+        <option value="auto" data-i18n="lang_auto"></option>
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select></label>
+    <label class="field"><span data-i18n="device_name"></span>
+      <input type="text" id="deviceName" maxlength="63" autocapitalize="off" spellcheck="false" placeholder="veilleur"></label>
+    <p class="hint" id="nameHint"></p>
+    <h3 data-i18n="security_title"></h3>
+    <p class="hint" data-i18n="security_hint"></p>
+    <div class="row" style="align-items:center">
+      <label class="field"><span data-i18n="password"></span><input type="password" id="webPassword" autocomplete="new-password"></label>
+      <button id="clearPwd" class="danger" style="flex:0 0 auto" data-i18n="clear_password"></button>
+    </div>
+  </section>
+
+  <section id="updates">
+    <h2 data-i18n="updates_title"></h2>
+    <dl class="ver">
+      <dt data-i18n="current_version"></dt><dd id="curVer">—</dd>
+      <dt data-i18n="latest_version"></dt><dd id="latestVer">—</dd>
+    </dl>
+    <div class="row" style="align-items:center">
+      <button id="checkUpd" data-i18n="check_updates" style="flex:0 0 auto"></button>
+      <button id="installUpd" class="primary" data-i18n="install_update" style="flex:0 0 auto; display:none"></button>
+      <a id="relLink" href="#" target="_blank" rel="noopener" style="flex:0 0 auto" data-i18n="release_page"></a>
+    </div>
+    <div class="bar" id="updBar" style="display:none"><div></div></div>
+    <div class="status" id="updStatus"></div>
+    <div class="notes" id="updNotes" style="display:none"></div>
+    <label class="toggle"><input type="checkbox" id="autoCheckUpdates"> <span data-i18n="auto_check"></span></label>
+    <p class="hint" data-i18n="update_hint"></p>
+    <div class="row" style="align-items:center" id="relaunchRow">
+      <div class="hint" id="relaunchState" style="flex:1 1 260px"></div>
+      <button id="relaunchBtn" style="flex:0 0 auto;display:none" data-i18n="relaunch_allow"></button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="msg" id="saveMsg"></div>
+  <button class="primary" id="saveBtn" data-i18n="save"></button>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Textes FR / EN ----------
+  var I18N = {
+    fr: {
+      nav_display: "Affichage", nav_alarms: "Alarmes", nav_device: "Appareil", nav_updates: "Mises à jour", close: "Fermer",
+      display_title: "Affichage de l'heure", color: "Couleur", options: "Options",
+      opt_24h: "Format 24 heures", opt_seconds: "Afficher les secondes", opt_date: "Afficher la date",
+      brightness_title: "Luminosité de l'écran", brightness: "Luminosité :",
+      night_mode: "Mode nuit (luminosité réduite sur une plage horaire)", night_start: "Début", night_end: "Fin",
+      night_brightness: "Luminosité la nuit :",
+      brightness_hint: "Aussi réglable sur l'appareil : touchez l'écran, curseur ☀ en haut (il règle la luminosité de jour ou de nuit selon l'heure).",
+      style_digital: "Numérique", style_thin: "Fin", style_analog: "Analogique", style_segment: "Segments", style_words: "En lettres",
+      words_preview: "Sept heures<br>trente", custom_color: "Couleur personnalisée",
+      alarms_title: "Alarmes", add_alarm: "＋ Ajouter une alarme", ringing: "Sonnerie", volume: "Volume :",
+      snooze_min: "Durée du rappel (min)", autostop_min: "Arrêt automatique après (min)", test_alarm: "🔔 Tester la sonnerie sur l'appareil",
+      no_alarm: "Aucune alarme.", enabled: "Activée", label_ph: "Libellé (facultatif)", delete: "Supprimer",
+      days: ["L", "M", "M", "J", "V", "S", "D"], day_names: ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
+      once: "Une seule fois", every_day: "Tous les jours", weekdays: "En semaine", weekend: "Le week-end",
+      no_next: "Aucune alarme à venir.", next_alarm: "Prochaine alarme : {0} à {1}",
+      ha_url: "Adresse (ex. http://192.168.1.10:8123)",
+      ha_token: "Jeton d'accès longue durée (Profil → Sécurité → Jetons d'accès longue durée)",
+      token_saved: "•••••••• (enregistré — laisser vide pour le conserver)", token_paste: "Coller le jeton ici",
+      test_connection: "Tester la connexion", clear_token: "Effacer le jeton", testing: "Test en cours…",
+      climate_title: "Température et humidité de la pièce", temp_sensor: "Capteur de température", hum_sensor: "Capteur d'humidité",
+      buttons_title: "Boutons (4 maximum) — affichés quand on touche l'écran",
+      btn_hint: "Lumières et interrupteurs ou prises physiques seulement.",
+      btn_hint_all: "Lumières et interrupteurs. (Registre Home Assistant inaccessible : tous les switch sont proposés.)",
+      button_n: "Bouton {0}", icon: "Icône", auto: "Auto", overlay_timeout: "Masquer les boutons après (secondes)",
+      search_ph: "Rechercher : nom ou entity_id…", remove: "Retirer", not_found: "introuvable", no_result: "Aucun résultat",
+      more_results: "{0} autres résultats — précisez la recherche",
+      loading_entities: "Chargement des entités…", entities_ok: "Connecté — {0} entités disponibles",
+      entities_err: "Impossible de lire les entités : {0}",
+      device_title: "Appareil", language: "Langue", lang_auto: "Automatique (langue de l'appareil)",
+      device_name: "Nom de l'appareil sur le réseau (lettres, chiffres et tirets)",
+      name_hint: "Réglages accessibles via <b>{0}</b>{1}{2}.<br>Fonctionne sur Mac, iPhone, Windows 10+ et Linux ; certains appareils Android ne résolvent pas les noms en .local.",
+      after_save: " (après enregistrement)", or_ip: " ou {0}",
+      security_title: "Sécurité de l'interface web",
+      security_hint: "Mot de passe demandé aux navigateurs du réseau (nom d'utilisateur au choix). Les réglages ouverts sur l'appareil lui-même n'en ont pas besoin.",
+      password: "Mot de passe", clear_password: "Retirer le mot de passe",
+      pwd_set: "•••••••• (défini — laisser vide pour le conserver)", pwd_none: "Aucun (accès libre sur le réseau)",
+      updates_title: "Mises à jour", current_version: "Version installée", latest_version: "Dernière version",
+      check_updates: "Vérifier les mises à jour", install_update: "Mettre à jour", release_page: "Notes de version",
+      auto_check: "Vérifier automatiquement (toutes les 6 heures)",
+      update_hint: "La mise à jour se télécharge depuis GitHub. Android demande ensuite une confirmation sur l'écran de l'appareil.",
+      upd_checking: "Vérification…", upd_uptodate: "Le Veilleur est à jour.", upd_available: "La version {0} est disponible.",
+      upd_downloading: "Téléchargement… {0} %", upd_installing: "Installation…",
+      upd_confirm: "Confirmez l'installation sur l'écran de l'appareil.",
+      upd_never: "Jamais vérifié", upd_checked: "Vérifié le {0}",
+      relaunch_on: "✓ Après une mise à jour, Le Veilleur revient seul à l'écran.",
+      relaunch_off: "Après une mise à jour, Android affiche son lanceur : appuyez sur Accueil pour revenir à l'horloge. Pour que Le Veilleur revienne seul, autorisez « Afficher par-dessus d'autres applis ».",
+      relaunch_allow: "Autoriser sur l'appareil",
+      save: "Enregistrer", unsaved: "Modifications non enregistrées", saved: "✓ Enregistré",
+      saved_reenter: " — adresse modifiée : entrez à nouveau le jeton", error: "Erreur : {0}", load_error: "Erreur de chargement : {0}",
+      ring_started: "Sonnerie lancée sur l'appareil", confirm_clear_token: "Effacer le jeton Home Assistant enregistré ?",
+      confirm_clear_pwd: "Retirer le mot de passe de l'interface web ?", confirm_quit: "Quitter sans enregistrer ?"
+    },
+    en: {
+      nav_display: "Display", nav_alarms: "Alarms", nav_device: "Device", nav_updates: "Updates", close: "Close",
+      display_title: "Clock display", color: "Color", options: "Options",
+      opt_24h: "24-hour format", opt_seconds: "Show seconds", opt_date: "Show date",
+      brightness_title: "Screen brightness", brightness: "Brightness:",
+      night_mode: "Night mode (lower brightness during a time range)", night_start: "Start", night_end: "End",
+      night_brightness: "Night brightness:",
+      brightness_hint: "Also adjustable on the device: touch the screen, ☀ slider at the top (it sets the day or night brightness depending on the time).",
+      style_digital: "Digital", style_thin: "Thin", style_analog: "Analog", style_segment: "Segments", style_words: "Words",
+      words_preview: "Seven<br>thirty", custom_color: "Custom color",
+      alarms_title: "Alarms", add_alarm: "＋ Add an alarm", ringing: "Ringing", volume: "Volume:",
+      snooze_min: "Snooze length (min)", autostop_min: "Stop automatically after (min)", test_alarm: "🔔 Test the alarm on the device",
+      no_alarm: "No alarms.", enabled: "Enabled", label_ph: "Label (optional)", delete: "Delete",
+      days: ["M", "T", "W", "T", "F", "S", "S"], day_names: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      once: "Once", every_day: "Every day", weekdays: "Weekdays", weekend: "Weekends",
+      no_next: "No upcoming alarm.", next_alarm: "Next alarm: {0} at {1}",
+      ha_url: "Address (e.g. http://192.168.1.10:8123)",
+      ha_token: "Long-lived access token (Profile → Security → Long-lived access tokens)",
+      token_saved: "•••••••• (saved — leave empty to keep it)", token_paste: "Paste the token here",
+      test_connection: "Test connection", clear_token: "Clear token", testing: "Testing…",
+      climate_title: "Room temperature and humidity", temp_sensor: "Temperature sensor", hum_sensor: "Humidity sensor",
+      buttons_title: "Buttons (up to 4) — shown when you touch the screen",
+      btn_hint: "Lights and physical switches or plugs only.",
+      btn_hint_all: "Lights and switches. (Home Assistant registry unavailable: all switches are listed.)",
+      button_n: "Button {0}", icon: "Icon", auto: "Auto", overlay_timeout: "Hide the buttons after (seconds)",
+      search_ph: "Search: name or entity_id…", remove: "Remove", not_found: "not found", no_result: "No results",
+      more_results: "{0} more results — refine your search",
+      loading_entities: "Loading entities…", entities_ok: "Connected — {0} entities available",
+      entities_err: "Cannot read the entities: {0}",
+      device_title: "Device", language: "Language", lang_auto: "Automatic (device language)",
+      device_name: "Device name on the network (letters, digits and hyphens)",
+      name_hint: "Settings available at <b>{0}</b>{1}{2}.<br>Works on Mac, iPhone, Windows 10+ and Linux; some Android devices cannot resolve .local names.",
+      after_save: " (after saving)", or_ip: " or {0}",
+      security_title: "Web interface security",
+      security_hint: "Password asked to browsers on the network (any user name). Settings opened on the device itself don't need it.",
+      password: "Password", clear_password: "Remove password",
+      pwd_set: "•••••••• (set — leave empty to keep it)", pwd_none: "None (open access on the network)",
+      updates_title: "Updates", current_version: "Installed version", latest_version: "Latest version",
+      check_updates: "Check for updates", install_update: "Update", release_page: "Release notes",
+      auto_check: "Check automatically (every 6 hours)",
+      update_hint: "The update is downloaded from GitHub. Android then asks for a confirmation on the device screen.",
+      upd_checking: "Checking…", upd_uptodate: "Le Veilleur is up to date.", upd_available: "Version {0} is available.",
+      upd_downloading: "Downloading… {0}%", upd_installing: "Installing…",
+      upd_confirm: "Confirm the installation on the device screen.",
+      upd_never: "Never checked", upd_checked: "Checked on {0}",
+      relaunch_on: "✓ After an update, Le Veilleur comes back on screen by itself.",
+      relaunch_off: "After an update, Android shows its launcher: press Home to get back to the clock. To have Le Veilleur come back by itself, allow “Display over other apps”.",
+      relaunch_allow: "Allow on the device",
+      save: "Save", unsaved: "Unsaved changes", saved: "✓ Saved",
+      saved_reenter: " — address changed: enter the token again", error: "Error: {0}", load_error: "Loading error: {0}",
+      ring_started: "Alarm ringing on the device", confirm_clear_token: "Clear the saved Home Assistant token?",
+      confirm_clear_pwd: "Remove the web interface password?", confirm_quit: "Leave without saving?"
+    }
+  };
+  var LANG = "fr";
+  function t(key) {
+    var s = (I18N[LANG] && I18N[LANG][key]) != null ? I18N[LANG][key] : I18N.fr[key];
+    if (s == null) return key;
+    if (typeof s !== "string") return s;
+    for (var i = 1; i < arguments.length; i++) s = s.split("{" + (i - 1) + "}").join(arguments[i]);
+    return s;
+  }
+  function resolveLang(pref) {
+    if (pref === "fr" || pref === "en") return pref;
+    return (navigator.language || "en").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
+  }
+  function applyStatic() {
+    document.documentElement.lang = LANG;
+    var els = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute("data-i18n"));
+  }
+
+  var STYLE_PV = {
+    digital: '<b style="font:900 30px sans-serif">07:30</b>',
+    thin: '<span style="font:100 34px sans-serif">07:30</span>',
+    analog: '<svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 24V12M24 24l9 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+    segment: '<span style="font:700 30px monospace;letter-spacing:2px;font-style:italic">07:30</span>',
+    words: null
+  };
+  var COLORS = ["#FFFFFF", "#4FC3F7", "#4DD0C4", "#80DEEA", "#A5D6A7", "#FFD54F", "#FFB74D", "#FF8A65", "#EF5350", "#CE93D8", "#90A4AE"];
+  var ICONS = ["", "💡", "🔌", "🌀", "📺", "🔥", "❄️", "🪟", "🚪", "🔒", "🎵", "☕", "🛏️", "🌙", "☀️", "▶️", "⚡"];
+  function isButtonEntity(e) { return e.domain === "light" || (e.domain === "switch" && e.physical !== false); }
+
+  var S = null, entities = null, physicalKnown = true, dirty = false;
+  var NAME_URL = "", IP_URL = "", NEXT_ALARM = null, UPD = null, updTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, html) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "class") e.className = attrs[k];
+      else if (k.indexOf("on") === 0) e.addEventListener(k.substring(2), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    }
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function hhmm(m) { return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
+  function mins(v, fallback) { var p = String(v).split(":"); return p.length >= 2 ? (+p[0]) * 60 + (+p[1]) : fallback; }
+  function norm(x) { return String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function markDirty() { dirty = true; $("saveMsg").textContent = t("unsaved"); }
+  function locale() { return LANG === "fr" ? "fr-CA" : "en-CA"; }
+
+  function api(method, path, body) {
+    return fetch(path, {
+      method: method,
+      headers: body ? { "Content-Type": "application/json; charset=utf-8" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+      cache: "no-store"
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok && j && j.error) throw new Error(j.error);
+        return j;
+      });
+    });
+  }
+
+  // ---------- Affichage ----------
+  function renderStyles() {
+    var box = $("styles"); box.innerHTML = "";
+    Object.keys(STYLE_PV).forEach(function (key) {
+      var pv = STYLE_PV[key] || '<span style="font:300 15px sans-serif;line-height:1.1">' + t("words_preview") + "</span>";
+      box.appendChild(el("div", { class: "style" + (S.clockStyle === key ? " sel" : ""), onclick: function () {
+        S.clockStyle = key; renderStyles(); markDirty();
+      } }, '<div class="pv" style="color:' + esc(S.clockColor) + '">' + pv + '</div><div class="nm">' + t("style_" + key) + "</div>"));
+    });
+  }
+  function renderSwatches() {
+    var box = $("swatches"); box.innerHTML = "";
+    var custom = COLORS.indexOf(S.clockColor.toUpperCase()) < 0;
+    COLORS.forEach(function (c) {
+      box.appendChild(el("div", { class: "sw" + (S.clockColor.toUpperCase() === c ? " sel" : ""), style: "background:" + c, title: c,
+        onclick: function () { S.clockColor = c; renderSwatches(); renderStyles(); markDirty(); } }));
+    });
+    var picker = el("input", { type: "color", value: S.clockColor, title: t("custom_color") });
+    if (custom) picker.style.outline = "3px solid var(--accent)";
+    picker.addEventListener("input", function () { S.clockColor = picker.value.toUpperCase(); renderStyles(); markDirty(); });
+    picker.addEventListener("change", function () { renderSwatches(); });
+    box.appendChild(picker);
+  }
+
+  // ---------- Alarmes ----------
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function repeatText(a) {
+    if (!a.days.length) return t("once");
+    if (a.days.length === 7) return t("every_day");
+    var s = a.days.slice().sort().join(",");
+    if (s === "1,2,3,4,5") return t("weekdays");
+    if (s === "6,7") return t("weekend");
+    var names = t("day_names");
+    return a.days.slice().sort().map(function (n) { return names[n - 1]; }).join(", ");
+  }
+  function renderAlarms() {
+    var box = $("alarmList"); box.innerHTML = "";
+    if (!S.alarms.length) box.appendChild(el("p", { class: "hint" }, t("no_alarm")));
+    var letters = t("days"), names = t("day_names");
+    S.alarms.forEach(function (a, idx) {
+      var card = el("div", { class: "alarm" + (a.enabled ? "" : " off") });
+      var top = el("div", { class: "top" });
+      var en = el("input", { type: "checkbox", title: t("enabled") }); en.checked = a.enabled;
+      en.style.width = "24px"; en.style.height = "24px"; en.style.accentColor = "var(--accent)";
+      en.addEventListener("change", function () { a.enabled = en.checked; card.className = "alarm" + (a.enabled ? "" : " off"); markDirty(); });
+      var time = el("input", { type: "time", value: pad(a.hour) + ":" + pad(a.minute) });
+      time.addEventListener("change", function () {
+        var p = time.value.split(":");
+        if (p.length >= 2) { a.hour = +p[0]; a.minute = +p[1]; a.enabled = true; en.checked = true; card.className = "alarm"; markDirty(); }
+      });
+      var lbl = el("input", { type: "text", placeholder: t("label_ph"), maxlength: "40", value: a.label || "" });
+      lbl.addEventListener("input", function () { a.label = lbl.value; markDirty(); });
+      var del = el("button", { class: "danger", onclick: function () { S.alarms.splice(idx, 1); renderAlarms(); markDirty(); } }, esc(t("delete")));
+      top.appendChild(en); top.appendChild(time); top.appendChild(lbl); top.appendChild(del);
+      card.appendChild(top);
+      var days = el("div", { class: "days" });
+      var rep = el("span", { class: "hint", style: "align-self:center;margin-left:6px" }, esc(repeatText(a)));
+      letters.forEach(function (d, i) {
+        var n = i + 1;
+        var chip = el("div", { class: "day" + (a.days.indexOf(n) >= 0 ? " on" : ""), title: names[i] }, d);
+        chip.addEventListener("click", function () {
+          var k = a.days.indexOf(n);
+          if (k >= 0) a.days.splice(k, 1); else a.days.push(n);
+          chip.className = "day" + (a.days.indexOf(n) >= 0 ? " on" : "");
+          rep.textContent = repeatText(a); markDirty();
+        });
+        days.appendChild(chip);
+      });
+      days.appendChild(rep);
+      card.appendChild(days);
+      box.appendChild(card);
+    });
+  }
+  function renderNext() {
+    if (!NEXT_ALARM) { $("nextAlarm").textContent = t("no_next"); return; }
+    var d = new Date(NEXT_ALARM);
+    $("nextAlarm").textContent = t("next_alarm", d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" }),
+      pad(d.getHours()) + ":" + pad(d.getMinutes()));
+  }
+
+  // ---------- Home Assistant ----------
+  function findEntity(id) {
+    if (!entities) return null;
+    for (var i = 0; i < entities.length; i++) if (entities[i].entity_id === id) return entities[i];
+    return null;
+  }
+  function friendly(id) { var e = findEntity(id); return e ? e.name : id; }
+  /** Sélecteur d'entité avec recherche par mots-clés (nom ou entity_id, sans accents). */
+  function entityPicker(value, filter, placeholder, onChange, sortFn) {
+    if (!entities) {
+      var inp0 = el("input", { type: "text", value: value || "", placeholder: placeholder, autocapitalize: "off", spellcheck: "false" });
+      inp0.addEventListener("input", function () { onChange(inp0.value.trim()); markDirty(); });
+      return inp0;
+    }
+    var current = value || "", first = null;
+    var wrap = el("div", { class: "picker" });
+    var inp = el("input", { type: "text", placeholder: t("search_ph"), autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+    var clr = el("button", { type: "button", class: "clr", title: t("remove") }, "×");
+    var list = el("div", { class: "results" });
+    function display() {
+      var e = findEntity(current);
+      inp.value = current ? (e ? e.name + "  (" + current + ")" : current + " (" + t("not_found") + ")") : "";
+      clr.style.visibility = current ? "visible" : "hidden";
+    }
+    function pick(id) { current = id; onChange(id); markDirty(); list.style.display = "none"; inp.blur(); display(); }
+    function render(q) {
+      var words = norm(q).split(/\s+/).filter(Boolean);
+      var matches = entities.filter(filter).filter(function (e) {
+        var hay = norm(e.name + " " + e.entity_id);
+        return words.every(function (w) { return hay.indexOf(w) >= 0; });
+      });
+      matches.sort(sortFn || function (a, b) { return a.name.localeCompare(b.name, LANG); });
+      list.innerHTML = "";
+      first = matches.length ? matches[0].entity_id : null;
+      matches.slice(0, 50).forEach(function (e, i) {
+        var it = el("div", { class: "item" + (e.entity_id === current ? " cur" : "") + (i === 0 && words.length ? " hl" : "") },
+          "<b>" + esc(e.name) + "</b><span>" + esc(e.entity_id) + " · " + esc(e.state) + (e.unit ? " " + esc(e.unit) : "") + "</span>");
+        it.addEventListener("mousedown", function (ev) { ev.preventDefault(); pick(e.entity_id); });
+        it.addEventListener("click", function () { if (current !== e.entity_id) pick(e.entity_id); });
+        list.appendChild(it);
+      });
+      if (!matches.length) list.appendChild(el("div", { class: "empty" }, esc(t("no_result"))));
+      else if (matches.length > 50) list.appendChild(el("div", { class: "empty" }, esc(t("more_results", matches.length - 50))));
+      list.style.display = "block";
+    }
+    inp.addEventListener("focus", function () { inp.value = ""; render(""); });
+    inp.addEventListener("input", function () { render(inp.value); });
+    inp.addEventListener("blur", function () { setTimeout(function () { list.style.display = "none"; display(); }, 200); });
+    inp.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); if (first) pick(first); }
+      else if (ev.key === "Escape") { inp.blur(); }
+    });
+    clr.addEventListener("mousedown", function (ev) { ev.preventDefault(); pick(""); });
+    wrap.appendChild(inp); wrap.appendChild(clr); wrap.appendChild(list);
+    display();
+    return wrap;
+  }
+  function isTemp(e) { return e.domain === "sensor" && (e.device_class === "temperature" || /°[CF]/.test(e.unit)); }
+  function isHum(e) { return e.domain === "sensor" && (e.device_class === "humidity" || (e.unit === "%" && /humid/i.test(e.entity_id + e.name))); }
+
+  function renderHa() {
+    function by(pred) { return function (a, b) { return (pred(b) - pred(a)) || a.name.localeCompare(b.name, LANG); }; }
+    function isSensor(e) { return e.domain === "sensor"; }
+    $("tempWrap").innerHTML = ""; $("humWrap").innerHTML = "";
+    $("tempWrap").appendChild(entityPicker(S.tempEntity, isSensor, "sensor.bedroom_temperature", function (v) { S.tempEntity = v; }, by(isTemp)));
+    $("humWrap").appendChild(entityPicker(S.humidityEntity, isSensor, "sensor.bedroom_humidity", function (v) { S.humidityEntity = v; }, by(isHum)));
+    $("btnHint").textContent = physicalKnown ? t("btn_hint") : t("btn_hint_all");
+
+    var box = $("btnSlots"); box.innerHTML = "";
+    for (var i = 0; i < 4; i++) (function (i) {
+      var b = S.buttons[i] || { entityId: "", label: "", icon: "" };
+      var slot = el("div", { class: "btnslot" });
+      var lbl = el("input", { type: "text", maxlength: "24", value: b.label || "", placeholder: b.entityId ? friendly(b.entityId) : t("label_ph") });
+      slot.appendChild(el("div", { class: "n" }, esc(t("button_n", i + 1))));
+      slot.appendChild(entityPicker(b.entityId, isButtonEntity, "light.bedroom", function (v) {
+        b.entityId = v; S.buttons[i] = b;
+        lbl.placeholder = v ? friendly(v) : t("label_ph");
+      }));
+      lbl.addEventListener("input", function () { b.label = lbl.value; S.buttons[i] = b; markDirty(); });
+      slot.appendChild(lbl);
+      var ic = el("select", { title: t("icon") });
+      ICONS.forEach(function (x) { ic.appendChild(el("option", { value: x }, x || esc(t("auto")))); });
+      ic.value = b.icon || "";
+      ic.addEventListener("change", function () { b.icon = ic.value; S.buttons[i] = b; markDirty(); });
+      slot.appendChild(ic);
+      box.appendChild(slot);
+    })(i);
+  }
+  function setHaStatus(text, ok) {
+    var s = $("haStatus"); s.textContent = text || ""; s.className = "status" + (ok === true ? " ok" : ok === false ? " err" : "");
+  }
+  var haMsg = null;
+  function loadEntities() {
+    if (!S.haTokenSet || !S.haUrl) { entities = null; haMsg = null; setHaStatus(""); renderHa(); return; }
+    setHaStatus(t("loading_entities"));
+    api("GET", "/api/entities").then(function (j) {
+      if (!j.ok) throw new Error(j.error || "error");
+      entities = j.entities;
+      physicalKnown = j.physicalKnown !== false;
+      haMsg = ["entities_ok", entities.length, true];
+      setHaStatus(t("entities_ok", entities.length), true);
+      renderHa();
+    }).catch(function (e) {
+      entities = null; renderHa();
+      haMsg = ["entities_err", e.message, false];
+      setHaStatus(t("entities_err", e.message), false);
+    });
+  }
+
+  // ---------- Appareil ----------
+  function cleanName(v) {
+    return norm(v).trim().replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "").slice(0, 63).replace(/-+$/, "");
+  }
+  function nameHint() {
+    var n = cleanName($("deviceName").value) || (S && S.deviceName) || "veilleur";
+    var url = "http://" + n + ".local:8080";
+    $("nameHint").innerHTML = t("name_hint", esc(url), n !== (S && S.deviceName) ? esc(t("after_save")) : "", IP_URL ? esc(t("or_ip", IP_URL)) : "");
+  }
+
+  // ---------- Mises à jour ----------
+  function renderUpdate() {
+    var u = UPD;
+    if (!u) return;
+    $("curVer").textContent = u.current;
+    $("latestVer").textContent = u.latest || "—";
+    $("relLink").href = u.url;
+    var st = $("updStatus"), bar = $("updBar"), install = $("installUpd");
+    install.style.display = u.available && u.state !== "downloading" && u.state !== "installing" ? "" : "none";
+    bar.style.display = u.state === "downloading" ? "" : "none";
+    bar.firstChild.style.width = (u.progress || 0) + "%";
+    var cls = "status", txt;
+    if (u.state === "checking") txt = t("upd_checking");
+    else if (u.state === "downloading") txt = t("upd_downloading", u.progress || 0);
+    else if (u.state === "installing") txt = t("upd_installing");
+    else if (u.state === "confirm") { txt = t("upd_confirm"); cls += " warn"; }
+    else if ((u.state === "error" || u.state === "permission") && u.error) { txt = u.error; cls += u.state === "permission" ? " warn" : " err"; }
+    else if (u.available) { txt = t("upd_available", u.latest); cls += " ok"; }
+    else if (u.latest) { txt = t("upd_uptodate"); cls += " ok"; }
+    else if (u.error) { txt = u.error; cls += " err"; }
+    else txt = "";
+    if (u.lastCheck && !/downloading|installing/.test(u.state)) txt += (txt ? " · " : "") + t("upd_checked", new Date(u.lastCheck).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" }));
+    else if (!u.lastCheck && !txt) txt = t("upd_never");
+    st.textContent = txt; st.className = cls;
+    $("relaunchState").textContent = u.autoRelaunch ? t("relaunch_on") : t("relaunch_off");
+    $("relaunchBtn").style.display = u.autoRelaunch === false ? "" : "none";
+    var notes = $("updNotes");
+    notes.style.display = u.available && u.notes ? "" : "none";
+    notes.textContent = u.notes || "";
+    clearTimeout(updTimer);
+    if (/checking|downloading|installing|confirm/.test(u.state)) updTimer = setTimeout(pollUpdate, 1000);
+  }
+  function pollUpdate() { api("GET", "/api/update").then(function (u) { UPD = u; renderUpdate(); }).catch(function () {}); }
+
+  // ---------- Chargement / enregistrement ----------
+  function applyLanguage() {
+    LANG = resolveLang($("language").value || (S && S.language));
+    applyStatic();
+    if (!S) return;
+    $("haToken").placeholder = S.haTokenSet ? t("token_saved") : t("token_paste");
+    $("webPassword").placeholder = S.webPasswordSet ? t("pwd_set") : t("pwd_none");
+    renderStyles(); renderSwatches(); renderAlarms(); renderNext(); renderHa(); nameHint(); renderUpdate();
+    if (haMsg) setHaStatus(t(haMsg[0], haMsg[1]), haMsg[2]);
+  }
+  function fill(j) {
+    S = j.settings;
+    S.buttons = S.buttons || [];
+    NEXT_ALARM = j.nextAlarm; NAME_URL = j.nameUrl; IP_URL = j.webUrl; UPD = j.update;
+    $("use24h").checked = S.use24h; $("showSeconds").checked = S.showSeconds; $("showDate").checked = S.showDate;
+    $("alarmVolume").value = S.alarmVolume; $("volVal").textContent = S.alarmVolume;
+    $("snoozeMinutes").value = S.snoozeMinutes; $("alarmMaxMinutes").value = S.alarmMaxMinutes;
+    $("haUrl").value = S.haUrl; $("haToken").value = "";
+    $("overlayTimeout").value = S.overlayTimeout;
+    $("brightness").value = S.brightness; $("brVal").textContent = S.brightness;
+    $("nightEnabled").checked = S.nightEnabled;
+    $("nightStart").value = hhmm(S.nightStart); $("nightEnd").value = hhmm(S.nightEnd);
+    $("nightBrightness").value = S.nightBrightness; $("nbrVal").textContent = S.nightBrightness;
+    $("nightRow").style.opacity = S.nightEnabled ? "1" : ".45";
+    $("deviceName").value = S.deviceName;
+    $("language").value = S.language || "auto";
+    $("autoCheckUpdates").checked = S.autoCheckUpdates;
+    $("webPassword").value = "";
+    applyLanguage();
+    dirty = false;
+  }
+  function collect() {
+    var out = JSON.parse(JSON.stringify(S));
+    out.use24h = $("use24h").checked; out.showSeconds = $("showSeconds").checked; out.showDate = $("showDate").checked;
+    out.alarmVolume = +$("alarmVolume").value; out.snoozeMinutes = +$("snoozeMinutes").value; out.alarmMaxMinutes = +$("alarmMaxMinutes").value;
+    out.haUrl = $("haUrl").value.trim().replace(/\/+$/, "");
+    if ($("haToken").value.trim()) out.haToken = $("haToken").value.trim();
+    out.overlayTimeout = +$("overlayTimeout").value;
+    out.brightness = +$("brightness").value;
+    out.nightEnabled = $("nightEnabled").checked;
+    out.nightStart = mins($("nightStart").value, S.nightStart);
+    out.nightEnd = mins($("nightEnd").value, S.nightEnd);
+    out.nightBrightness = +$("nightBrightness").value;
+    out.deviceName = $("deviceName").value.trim() || S.deviceName;
+    out.language = $("language").value;
+    out.autoCheckUpdates = $("autoCheckUpdates").checked;
+    if ($("webPassword").value) out.webPassword = $("webPassword").value;
+    out.buttons = out.buttons.filter(function (b) { return b && b.entityId; });
+    delete out.haTokenSet; delete out.webPasswordSet; delete out.snoozeUntil;
+    return out;
+  }
+  function save(extra) {
+    var body = collect();
+    if (extra) for (var k in extra) body[k] = extra[k];
+    var urlChanged = body.haUrl !== S.haUrl;
+    $("saveBtn").disabled = true;
+    return api("POST", "/api/settings", body).then(function (j) {
+      fill(j);
+      $("saveMsg").textContent = t("saved") + (urlChanged && !body.haToken && S.haUrl ? t("saved_reenter") : "");
+      if (urlChanged || body.haToken || (extra && extra.haTokenClear)) loadEntities();
+    }).catch(function (e) {
+      $("saveMsg").textContent = t("error", e.message);
+    }).then(function () { $("saveBtn").disabled = false; });
+  }
+
+  ["use24h", "showSeconds", "showDate", "snoozeMinutes", "alarmMaxMinutes", "haUrl", "haToken", "overlayTimeout", "webPassword", "autoCheckUpdates"].forEach(function (id) {
+    $(id).addEventListener("input", markDirty);
+  });
+  $("alarmVolume").addEventListener("input", function () { $("volVal").textContent = $("alarmVolume").value; markDirty(); });
+  $("brightness").addEventListener("input", function () { $("brVal").textContent = $("brightness").value; markDirty(); });
+  $("nightBrightness").addEventListener("input", function () { $("nbrVal").textContent = $("nightBrightness").value; markDirty(); });
+  ["nightStart", "nightEnd"].forEach(function (id) { $(id).addEventListener("change", markDirty); });
+  $("nightEnabled").addEventListener("change", function () { $("nightRow").style.opacity = $("nightEnabled").checked ? "1" : ".45"; markDirty(); });
+  $("deviceName").addEventListener("input", function () { nameHint(); markDirty(); });
+  $("language").addEventListener("change", function () { applyLanguage(); markDirty(); });
+  $("addAlarm").addEventListener("click", function () {
+    S.alarms.push({ id: newId(), hour: 7, minute: 0, days: [], enabled: true, label: "" });
+    renderAlarms(); markDirty();
+  });
+  $("testAlarm").addEventListener("click", function () {
+    api("POST", "/api/alarm/test").then(function () { $("saveMsg").textContent = t("ring_started"); });
+  });
+  $("testHa").addEventListener("click", function () {
+    setHaStatus(t("testing")); haMsg = null;
+    api("POST", "/api/ha/test", { haUrl: $("haUrl").value.trim(), haToken: $("haToken").value.trim() }).then(function (j) {
+      setHaStatus(j.message, j.ok);
+    }).catch(function (e) { setHaStatus(e.message, false); });
+  });
+  $("clearToken").addEventListener("click", function () { if (confirm(t("confirm_clear_token"))) save({ haTokenClear: true }); });
+  $("clearPwd").addEventListener("click", function () { if (confirm(t("confirm_clear_pwd"))) save({ webPasswordClear: true }); });
+  $("checkUpd").addEventListener("click", function () {
+    UPD = UPD || {}; UPD.state = "checking"; renderUpdate();
+    api("POST", "/api/update/check").then(function (u) { UPD = u; renderUpdate(); });
+  });
+  $("installUpd").addEventListener("click", function () {
+    api("POST", "/api/update/install").then(function (u) { UPD = u; renderUpdate(); setTimeout(pollUpdate, 800); });
+  });
+  $("relaunchBtn").addEventListener("click", function () {
+    api("POST", "/api/update/relaunch").then(function (u) { UPD = u; renderUpdate(); });
+  });
+  $("saveBtn").addEventListener("click", function () { save(); });
+  window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  if (window.VeilleurApp) {
+    var c = $("closeBtn"); c.style.display = "";
+    c.addEventListener("click", function () { if (!dirty || confirm(t("confirm_quit"))) window.VeilleurApp.close(); });
+  }
+
+  LANG = resolveLang("auto"); applyStatic();
+  api("GET", "/api/settings").then(function (j) {
+    fill(j);
+    loadEntities();
+    if (location.hash) { var tg = document.querySelector(location.hash); if (tg) tg.scrollIntoView(); }
+  }).catch(function (e) { $("saveMsg").textContent = t("load_error", e.message); });
+})();
+</script>
+</body>
+</html>
